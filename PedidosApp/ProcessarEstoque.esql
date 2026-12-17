@@ -1,0 +1,21 @@
+CREATE COMPUTE MODULE ProcessarEstoque_Compute
+
+    CREATE FUNCTION Main() RETURNS BOOLEAN
+    BEGIN
+        DECLARE quantidadeDisponivel INTEGER
+            InputRoot.JSON.Data.quantidadeDisponivel;
+
+        DECLARE quantidadeSolicitada INTEGER
+            Environment.Variables.estoque.quantidadeSolicitada;
+
+        SET OutputRoot.JSON.Data = Environment.Variables.respostaPedido;
+        SET OutputRoot.JSON.Data.estoqueDisponivel = quantidadeDisponivel;
+
+        IF quantidadeDisponivel < quantidadeSolicitada THEN
+            SET OutputRoot.JSON.Data.status = 'SEM_ESTOQUE';
+        END IF;
+
+        RETURN TRUE;
+    END;
+
+END MODULE;

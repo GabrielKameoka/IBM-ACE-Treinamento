@@ -1,0 +1,69 @@
+CREATE COMPUTE MODULE ValidarPedido_Compute
+
+    CREATE FUNCTION Main() RETURNS BOOLEAN
+    BEGIN
+        DECLARE pedido REFERENCE TO InputRoot.JSON.Data;
+        SET OutputLocalEnvironment = InputLocalEnvironment;
+
+        DECLARE quantidadeItens INTEGER CARDINALITY(pedido.itens.Item[]);
+        DECLARE indice INTEGER 1;
+        DECLARE valorTotal DECIMAL 0;
+        DECLARE erro CHARACTER '';
+
+        -- Valida os dados gerais do pedido.
+        IF pedido.numeroPedido IS NULL OR TRIM(pedido.numeroPedido) = '' THEN
+            SET erro = 'Numero do pedido e obrigatorio.';
+
+        ELSEIF pedido.cliente.nome IS NULL OR TRIM(pedido.cliente.nome) = '' THEN
+            SET erro = 'Nome do cliente e obrigatorio.';
+
+        ELSEIF quantidadeItens = 0 THEN
+            SET erro = 'O pedido deve conter ao menos um item.';
+        END IF;
+
+        -- Valida os itens e calcula o valor total.
+        WHILE indice <= quantidadeItens AND erro = '' DO
+
+            IF pedido.itens.Item[indice].codigo IS NULL
+                OR TRIM(pedido.itens.Item[indice].codigo) = '' THEN
+
+                SET erro = 'Codigo do item e obrigatorio.';
+
+            ELSEIF pedido.itens.Item[indice].quantidade IS NULL
+                OR pedido.itens.Item[indice].quantidade <= 0 THEN
+
+                SET erro = 'Quantidade do item deve ser maior que zero.';
+
+            ELSEIF pedido.itens.Item[indice].precoUnitario IS NULL
+                OR pedido.itens.Item[indice].precoUnitario <= 0 THEN
+
+                SET erro = 'Preco unitario do item deve ser maior que zero.';
+
+            ELSE
+                SET valorTotal = valorTotal
+                    + (
+                        pedido.itens.Item[indice].quantidade
+                        * pedido.itens.Item[indice].precoUnitario
+                    );
+            END IF;
+
+            SET indice = indice + 1;
+        END WHILE;
+
+        -- Prepara a resposta de erro ou a resposta inicial do pedido.
+        IF erro <> '' THEN
+            SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 400;
+            SET OutputRoot.JSON.Data.erro = erro;
+        ELSE
+            SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 200;
+            SET OutputRoot.JSON.Data.numeroPedido = pedido.numeroPedido;
+            SET OutputRoot.JSON.Data.cliente = pedido.cliente.nome;
+            SET OutputRoot.JSON.Data.quantidadeItens = quantidadeItens;
+            SET OutputRoot.JSON.Data.valorTotal = valorTotal;
+            SET OutputRoot.JSON.Data.status = 'RECEBIDO';
+        END IF;
+
+        RETURN TRUE;
+    END;
+
+END MODULE;

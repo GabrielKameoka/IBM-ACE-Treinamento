@@ -1,0 +1,18 @@
+CREATE COMPUTE MODULE PrepararConsultaEstoque_Compute
+
+    CREATE FUNCTION Main() RETURNS BOOLEAN
+    BEGIN
+        -- Guarda a resposta do pedido para uso após a consulta.
+        SET Environment.Variables.respostaPedido = InputRoot.JSON.Data;
+
+        -- Monta o JSON que será enviado ao serviço de estoque.
+        SET OutputRoot.Properties = InputRoot.Properties;
+        SET OutputRoot.HTTPRequestHeader."Content-Type" = 'application/json';
+
+        SET OutputRoot.JSON.Data.codigoProduto =
+            Environment.Variables.estoque.codigoProduto;
+
+        RETURN TRUE;
+    END;
+
+END MODULE;

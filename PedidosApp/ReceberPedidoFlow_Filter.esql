@@ -1,0 +1,14 @@
+CREATE FILTER MODULE ReceberPedidoFlow_Filter
+
+    CREATE FUNCTION Main() RETURNS BOOLEAN
+    BEGIN
+        IF Root.JSON.Data.status = 'RECEBIDO' THEN
+            IF Root.JSON.Data.valorTotal >= 1000 THEN
+                RETURN TRUE;
+            END IF;
+        END IF;
+
+        RETURN FALSE;
+    END;
+
+END MODULE;

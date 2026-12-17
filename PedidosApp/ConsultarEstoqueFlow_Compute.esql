@@ -1,0 +1,36 @@
+CREATE COMPUTE MODULE ConsultarEstoqueFlow_Compute
+
+    CREATE FUNCTION Main() RETURNS BOOLEAN
+    BEGIN
+        DECLARE codigoProduto CHARACTER InputRoot.JSON.Data.codigoProduto;
+        DECLARE quantidadeDisponivel INTEGER 0;
+
+        -- Valida o código recebido.
+        IF codigoProduto IS NULL OR TRIM(codigoProduto) = '' THEN
+
+            SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 400;
+            SET OutputRoot.JSON.Data.erro = 'Codigo do produto e obrigatorio.';
+
+        ELSE
+
+            SET codigoProduto = TRIM(codigoProduto);
+
+            -- Simula a consulta a um sistema de estoque.
+            IF codigoProduto = 'PROD-01' THEN
+                SET quantidadeDisponivel = 10;
+
+            ELSEIF codigoProduto = 'PROD-02' THEN
+                SET quantidadeDisponivel = 0;
+            END IF;
+
+            SET OutputLocalEnvironment.Destination.HTTP.ReplyStatusCode = 200;
+            SET OutputRoot.JSON.Data.codigoProduto = codigoProduto;
+            SET OutputRoot.JSON.Data.quantidadeDisponivel = quantidadeDisponivel;
+            SET OutputRoot.JSON.Data.disponivel = quantidadeDisponivel > 0;
+
+        END IF;
+
+        RETURN TRUE;
+    END;
+
+END MODULE;

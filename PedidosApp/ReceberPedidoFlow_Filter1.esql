@@ -1,0 +1,12 @@
+CREATE FILTER MODULE VerificarPedidoValido_Filter
+
+    CREATE FUNCTION Main() RETURNS BOOLEAN
+    BEGIN
+        IF Root.JSON.Data.status = 'RECEBIDO' THEN
+            RETURN TRUE;
+        END IF;
+
+        RETURN FALSE;
+    END;
+
+END MODULE;
